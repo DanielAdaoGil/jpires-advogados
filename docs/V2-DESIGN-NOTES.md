@@ -822,3 +822,25 @@ campo de contacto e colocar `123456789AB123` como placeholder do BI.
 - A validação final incluiu o `select` de pagamento presencial e as horas
   visíveis em Presencial (correção do atributo `hidden`).
 - Publicado no commit `3e69037`, com autorização do cliente.
+
+
+## 25. PayPay (Angola) — método de pagamento (implementação técnica)
+
+- Pedido do utilizador: implementar método de pagamento por PayPay com base em `https://portal.paypayafrica.com/dist/guide/apidoc_pt.html`.
+- Estado real (código): o formulário `Agendar consulta` passou a incluir a opção `PayPay` no pagamento online, com dois modos: `PayPay App (QR / link)` (`instant_trade`) e `Referência Multicaixa (PayPay)` (`instant_trade` com `pay_method.bank_code=REF`).
+- Como funciona no site (frontend estático):
+  - O frontend **não** chama a API PayPay directamente e **não** contém chaves privadas.
+  - Quando `PayPay` é seleccionado, o frontend chama um endpoint configurado em `data-paypay-endpoint` no `BookingForm.astro` (POST JSON: `amount`, `out_trade_no`, `subject`, `method`).
+  - Se o pagamento PayPay for gerado com sucesso, o site mostra o `dynamic_link` (App/QR) ou `entity_id` + `reference_id` (Referência Multicaixa) e inclui os dados PayPay no pedido enviado ao Formsubmit.
+  - Se o endpoint/valor não estiver configurado, o site mostra mensagem amigável e não gera pagamento.
+- Servidor de apoio (novo, não publicado): `v2/paypay-server/` (`server.mjs`, `.env.example`, `README.md`).
+  - Implementa: criação de pedido (`POST /api/paypay/create`), consulta (`GET /api/paypay/query`), notificação assíncrona (`POST /api/paypay/notify` com resposta `success`).
+  - Implementa assinatura conforme doc: `biz_content` encriptado com chave privada RSA (PKCS1), `sign` SHA1withRSA sobre parâmetros ordenados ASCII, `timestamp` em fuso de Angola (GMT+1), valores URL-encoded no pedido.
+- ⚠️ CONFIRMAR (antes de produção):
+  - `data-paypay-endpoint` no `v2/src/components/BookingForm.astro` (URL HTTPS real do servidor PayPay).
+  - `data-paypay-amount` no `v2/src/components/BookingForm.astro` (valor real da consulta em AOA; não inventado).
+  - Credenciais/ambiente no servidor: `PAYPAY_PARTNER_ID`, `PAYPAY_PRIVATE_KEY_BASE64`, `PAYPAY_SALE_PRODUCT_CODE`, `PAYPAY_PUBLIC_KEY_BASE64`, `PAYPAY_NOTIFY_URL`, `CORS_ORIGIN`.
+  - Alojamento HTTPS com Node.js para `v2/paypay-server` (o site GitHub Pages/estático não executa este servidor).
+  - Configurar a URL de notificação no portal PayPay.
+  - Confirmar em sandbox/produção o fluxo real, valores mínimos (Referência: mínimo 1000 Kz, conforme doc) e textos comerciais.
+- Limitações honestas: sem servidor activo + credenciais reais + notify URL configurada, o PayPay não pode ser gerado/confirmado automaticamente. O Formsubmit continua a precisar de activação prévia.

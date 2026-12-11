@@ -1,0 +1,11 @@
+{
+  "name": "jpires-paypay-server",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Servidor de apoio PayPay AO para o site JPires (criação de pedidos e notificações).",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {}
+}
