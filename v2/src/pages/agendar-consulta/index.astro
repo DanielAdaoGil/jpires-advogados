@@ -13,33 +13,155 @@ const advogados = (await getCollection('equipa'))
 ---
 
 <BaseLayout title={t(lang, 'contactos.agendarConsulta')} lang={lang} current="/contactos/">
-  <section class="section">
+  <section class="section booking-page">
     <div class="container">
       <BackLink href={withBase('/contactos/')} lang={lang} />
 
-      <h1 class="booking-title">{t(lang, 'contactos.agendarConsulta')}</h1>
-      <p class="booking-intro">
-        Preencha os dados abaixo para pedir uma consulta. A referência gerada é enviada por
-        email; as instruções de pagamento e o link da reunião serão enviados depois.
-      </p>
+      <div class="booking-hero">
+        <p class="booking-eyebrow">JPires</p>
+        <h1 class="booking-title">{t(lang, 'contactos.agendarConsulta')}</h1>
+        <p class="booking-intro">
+          Preencha os dados abaixo para pedir uma consulta. A referência gerada é enviada por
+          email; as instruções de pagamento e o link da reunião serão enviados depois.
+        </p>
+      </div>
 
-      <BookingForm lang={lang} advogados={advogados} />
+      <div class="booking-layout">
+        <div class="booking-aside" aria-label="Informações">
+          <div class="booking-note">
+            <span class="booking-note__step">01</span>
+            <div>
+              <p class="booking-note__title">Dados do Cliente</p>
+              <p class="booking-note__text">Indique os seus contactos para que possamos confirmar o pedido.</p>
+            </div>
+          </div>
+          <div class="booking-note">
+            <span class="booking-note__step">02</span>
+            <div>
+              <p class="booking-note__title">Dados da Consulta</p>
+              <p class="booking-note__text">Escolha a modalidade, o assunto e a forma de pagamento disponível.</p>
+            </div>
+          </div>
+          <div class="booking-note">
+            <span class="booking-note__step">03</span>
+            <div>
+              <p class="booking-note__title">Confirmação</p>
+              <p class="booking-note__text">Recebe uma referência de pedido e as instruções seguintes por email.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="booking-main">
+          <BookingForm lang={lang} advogados={advogados} />
+        </div>
+      </div>
     </div>
   </section>
 </BaseLayout>
 
 <style>
+  .booking-page {
+    padding-top: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .booking-hero {
+    max-width: 52rem;
+    margin: 0 0 var(--space-5);
+  }
+
+  .booking-eyebrow {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-accent);
+  }
+
   .booking-title {
     font-family: var(--font-heading);
-    font-size: clamp(2rem, 4vw, 3rem);
+    font-size: clamp(2rem, 4.5vw, 3.35rem);
+    line-height: 1.12;
     color: var(--text-primary);
     margin: 0 0 var(--space-3);
   }
 
   .booking-intro {
-    max-width: 48rem;
+    max-width: 46rem;
     color: var(--text-secondary);
+    line-height: 1.8;
+    margin: 0;
+    font-size: 1.02rem;
+  }
+
+  .booking-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.25rem, 3vw, 2rem);
+    align-items: start;
+  }
+
+  @media (min-width: 980px) {
+    .booking-layout {
+      grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+    }
+  }
+
+  .booking-aside {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  @media (min-width: 980px) {
+    .booking-aside {
+      position: sticky;
+      top: calc(var(--nav-height) + 1.25rem);
+    }
+  }
+
+  .booking-note {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1rem;
+    padding: 1.1rem 1.1rem;
+    border: 1px solid var(--border-default);
+    border-radius: 10px;
+    background: var(--surface-dark);
+  }
+
+  .booking-note__step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-accent-soft);
+    color: var(--text-accent);
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    background: var(--surface-accent-soft);
+  }
+
+  .booking-note__title {
+    margin: 0 0 0.3rem;
+    color: var(--text-on-dark);
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+    line-height: 1.25;
+  }
+
+  .booking-note__text {
+    margin: 0;
+    color: var(--text-secondary-on-dark);
     line-height: 1.7;
-    margin: 0 0 var(--space-4);
+    font-size: 0.95rem;
+  }
+
+  .booking-main {
+    min-width: 0;
   }
 </style>

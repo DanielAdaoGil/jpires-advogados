@@ -17,6 +17,8 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
   method="POST"
   action={`https://formsubmit.co/${site.email}`}
   data-endpoint={endpoint}
+  data-paypay-endpoint=""
+  data-paypay-amount=""
   novalidate
   aria-label="Agendar consulta"
 >
@@ -25,6 +27,10 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
   <input type="hidden" name="_url" value="" />
   <input type="hidden" name="referencia" id="referencia" value="" />
   <input type="hidden" name="telefoneCompleto" id="telefone-completo" value="" />
+  <input type="hidden" name="paypay_trade_no" id="paypay-trade-no" value="" />
+  <input type="hidden" name="paypay_reference_id" id="paypay-reference-id" value="" />
+  <input type="hidden" name="paypay_entity_id" id="paypay-entity-id" value="" />
+  <input type="hidden" name="paypay_dynamic_link" id="paypay-dynamic-link" value="" />
   <input
     class="form-honey"
     type="text"
@@ -34,7 +40,24 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
     aria-hidden="true"
   />
 
-  <fieldset class="booking-fieldset">
+    <div class="booking-stepper" aria-label="Progresso do agendamento">
+    <div class="booking-stepper__item is-active" data-step-indicator="1">
+      <span class="booking-stepper__num">1</span>
+      <span class="booking-stepper__label">Dados do Cliente</span>
+    </div>
+    <div class="booking-stepper__line" aria-hidden="true"></div>
+    <div class="booking-stepper__item" data-step-indicator="2">
+      <span class="booking-stepper__num">2</span>
+      <span class="booking-stepper__label">Dados da Consulta</span>
+    </div>
+    <div class="booking-stepper__line" aria-hidden="true"></div>
+    <div class="booking-stepper__item" data-step-indicator="3">
+      <span class="booking-stepper__num">3</span>
+      <span class="booking-stepper__label">Confirmação</span>
+    </div>
+  </div>
+
+<fieldset class="booking-fieldset booking-step is-active" data-step="1">
     <legend>Dados do Cliente</legend>
 
     <div class="form-group">
@@ -77,7 +100,7 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
     </div>
   </fieldset>
 
-  <fieldset class="booking-fieldset">
+<fieldset class="booking-fieldset booking-step" data-step="2" hidden>
     <legend>Dados da Consulta</legend>
 
     <div class="form-group">
@@ -104,9 +127,20 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
       <label for="pagamento-online">Pagamento</label>
       <select id="pagamento-online" name="pagamento" disabled>
         <option value="Pagamento por Referência" selected>Pagamento por Referência</option>
+        <option value="PayPay">PayPay</option>
       </select>
       <span class="form-error" aria-live="polite"></span>
     </div>
+
+    <div class="form-group is-hidden" data-grupo="paypay-metodo" hidden aria-hidden="true">
+      <label for="paypay-metodo">Método PayPay</label>
+      <select id="paypay-metodo" name="paypay_metodo" disabled>
+        <option value="instant">PayPay App (QR / link)</option>
+        <option value="reference">Referência Multicaixa (PayPay)</option>
+      </select>
+      <span class="form-error" aria-live="polite"></span>
+    </div>
+
 
     <div class="form-group" data-grupo="pagamento-presencial" hidden>
       <label for="pagamento-presencial">Pagamento</label>
@@ -156,8 +190,39 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
     </div>
   </fieldset>
 
-  <div class="form-actions">
-    <button type="submit" class="btn-primary" id="btn-solicitar">Solicitar Consulta</button>
+  <section class="booking-step booking-confirm" data-step="3" hidden aria-label="Confirmação">
+    <p class="booking-confirm__eyebrow">Resumo</p>
+    <h2 class="booking-confirm__title">Confirmação</h2>
+    <p class="booking-confirm__intro">Confirme os dados antes de enviar o pedido.</p>
+
+    <div class="booking-summary">
+      <div class="booking-summary__row"><span class="booking-summary__label">Nome completo</span><strong class="booking-summary__value" data-resumo="nome"></strong></div>
+      <div class="booking-summary__row"><span class="booking-summary__label">Telefone</span><strong class="booking-summary__value" data-resumo="telefone"></strong></div>
+      <div class="booking-summary__row"><span class="booking-summary__label">Nº do BI</span><strong class="booking-summary__value" data-resumo="bi"></strong></div>
+      <div class="booking-summary__row"><span class="booking-summary__label">Tipo de Consulta</span><strong class="booking-summary__value" data-resumo="tipo"></strong></div>
+      <div class="booking-summary__row"><span class="booking-summary__label">Assunto</span><strong class="booking-summary__value" data-resumo="assunto"></strong></div>
+      <div class="booking-summary__row"><span class="booking-summary__label">Pagamento</span><strong class="booking-summary__value" data-resumo="pagamento"></strong></div>
+      <div class="booking-summary__row" data-resumo-row="plataforma"><span class="booking-summary__label">Plataforma</span><strong class="booking-summary__value" data-resumo="plataforma"></strong></div>
+      <div class="booking-summary__row" data-resumo-row="data"><span class="booking-summary__label">Data</span><strong class="booking-summary__value" data-resumo="data"></strong></div>
+      <div class="booking-summary__row" data-resumo-row="hora"><span class="booking-summary__label">Hora</span><strong class="booking-summary__value" data-resumo="hora"></strong></div>
+      <div class="booking-summary__row" data-resumo-row="advogado"><span class="booking-summary__label">Advogado</span><strong class="booking-summary__value" data-resumo="advogado"></strong></div>
+    </div>
+  </section>
+
+    <div class="paypay-resultado is-hidden" id="paypay-resultado" hidden aria-hidden="true" aria-live="polite">
+      <p class="paypay-resultado__titulo">Pagamento PayPay</p>
+      <p class="paypay-resultado__texto" id="paypay-resultado-texto"></p>
+      <a class="paypay-link is-hidden" id="paypay-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Abrir pagamento PayPay</a>
+      <div class="paypay-ref is-hidden" id="paypay-ref" hidden>
+        <p><span class="paypay-ref__label">Entidade:</span> <strong id="paypay-entity"></strong></p>
+        <p><span class="paypay-ref__label">Referência:</span> <strong id="paypay-reference"></strong></p>
+      </div>
+    </div>
+
+  <div class="form-actions booking-actions">
+    <button type="button" class="btn-secondary" id="btn-voltar" hidden>Voltar</button>
+    <button type="button" class="btn-primary" id="btn-continuar">Continuar</button>
+    <button type="submit" class="btn-primary" id="btn-solicitar" hidden>Solicitar Consulta</button>
   </div>
 
   <div id="mensagem-agendamento" role="status" aria-live="polite" class="form-message" data-no-translate></div>
@@ -175,6 +240,8 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
 
   const form = document.querySelector<HTMLFormElement>('.booking-form');
   const btn = document.querySelector<HTMLButtonElement>('#btn-solicitar');
+  const btnContinuar = document.querySelector<HTMLButtonElement>('#btn-continuar');
+  const btnVoltar = document.querySelector<HTMLButtonElement>('#btn-voltar');
   const mensagem = document.querySelector<HTMLDivElement>('#mensagem-agendamento');
   const urlOculta = form?.querySelector<HTMLInputElement>('input[name="_url"]');
   const pais = document.querySelector<HTMLInputElement>('#pais');
@@ -187,6 +254,17 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
   const plataforma = document.querySelector<HTMLSelectElement>('#plataforma');
   const pagamentoOnline = document.querySelector<HTMLSelectElement>('#pagamento-online');
   const pagamentoPresencial = document.querySelector<HTMLSelectElement>('#pagamento-presencial');
+  const paypayMetodo = document.querySelector<HTMLSelectElement>('#paypay-metodo');
+  const paypayResultado = document.querySelector<HTMLElement>('#paypay-resultado');
+  const paypayResultadoTexto = document.querySelector<HTMLElement>('#paypay-resultado-texto');
+  const paypayLink = document.querySelector<HTMLAnchorElement>('#paypay-link');
+  const paypayRef = document.querySelector<HTMLElement>('#paypay-ref');
+  const paypayEntity = document.querySelector<HTMLElement>('#paypay-entity');
+  const paypayReference = document.querySelector<HTMLElement>('#paypay-reference');
+  const paypayTradeNo = document.querySelector<HTMLInputElement>('#paypay-trade-no');
+  const paypayReferenceId = document.querySelector<HTMLInputElement>('#paypay-reference-id');
+  const paypayEntityId = document.querySelector<HTMLInputElement>('#paypay-entity-id');
+  const paypayDynamicLink = document.querySelector<HTMLInputElement>('#paypay-dynamic-link');
   const referencia = document.querySelector<HTMLInputElement>('#referencia');
   const telefoneCompleto = document.querySelector<HTMLInputElement>('#telefone-completo');
 
@@ -200,6 +278,12 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
   const TEXTO_REFERENCIA = 'Pedido enviado. Referência:';
   const TEXTO_ONLINE = 'O link da reunião será enviado por email após a confirmação.';
   const TEXTO_PRESENCIAL = 'As instruções de pagamento e a confirmação serão enviadas por email.';
+  const TEXTO_PAYPAY_INDISPONIVEL = 'O pagamento PayPay não está disponível neste momento. Seleccione "Pagamento por Referência" ou contacte-nos directamente.';
+  const TEXTO_PAYPAY_A_GERAR = 'A gerar pagamento PayPay...';
+  const TEXTO_PAYPAY_ERRO = 'Não foi possível gerar o pagamento PayPay. Tente novamente ou seleccione outra forma de pagamento.';
+  const TEXTO_PAYPAY_GERADO = 'Pagamento PayPay gerado. Conclua o pagamento e aguarde a confirmação por email.';
+  const TEXTO_PAYPAY_REF = 'Use a referência abaixo para pagar no Multicaixa.';
+  const TEXTO_PAYPAY_PARCIAL = 'O pagamento PayPay foi gerado, mas o pedido não foi enviado. Contacte-nos e indique a referência.';
 
   type Estado = { tipo: 'erro' | 'enviando' | 'campo' | 'sucesso'; original?: string; referencia?: string; online?: boolean };
   let estado: Estado | null = null;
@@ -235,6 +319,57 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
     mensagem.className = 'form-message ' + estado.tipo;
   }
 
+  function limparPayPayResultado() {
+    if (paypayResultadoTexto) paypayResultadoTexto.textContent = '';
+    if (paypayLink) {
+      paypayLink.href = '#';
+      paypayLink.classList.add('is-hidden');
+      paypayLink.setAttribute('hidden', '');
+      paypayLink.removeAttribute('aria-hidden');
+    }
+    if (paypayRef) {
+      paypayRef.classList.add('is-hidden');
+      paypayRef.setAttribute('hidden', '');
+    }
+    if (paypayEntity) paypayEntity.textContent = '';
+    if (paypayReference) paypayReference.textContent = '';
+    if (paypayResultado) {
+      paypayResultado.classList.add('is-hidden');
+      paypayResultado.setAttribute('hidden', '');
+      paypayResultado.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  function mostrarPayPayResultado(dados: { method: string; dynamic_link?: string | null; entity_id?: string | null; reference_id?: string | null }) {
+    if (!paypayResultado) return;
+    const langAtual = obterIdioma();
+    const texto = dados.method === 'reference' ? TEXTO_PAYPAY_REF : TEXTO_PAYPAY_GERADO;
+    if (paypayResultadoTexto) paypayResultadoTexto.textContent = traduzir(texto, langAtual);
+    if (paypayLink) {
+      const link = String(dados.dynamic_link || '');
+      const seguro = /^https?:\/\//i.test(link);
+      if (seguro) {
+        paypayLink.href = link;
+        paypayLink.classList.remove('is-hidden');
+        paypayLink.removeAttribute('hidden');
+      } else {
+        paypayLink.href = '#';
+        paypayLink.classList.add('is-hidden');
+        paypayLink.setAttribute('hidden', '');
+      }
+    }
+    if (paypayRef) {
+      const temRef = Boolean(dados.entity_id || dados.reference_id);
+      paypayRef.classList.toggle('is-hidden', !temRef);
+      paypayRef.toggleAttribute('hidden', !temRef);
+    }
+    if (paypayEntity) paypayEntity.textContent = dados.entity_id || '';
+    if (paypayReference) paypayReference.textContent = dados.reference_id || '';
+    paypayResultado.classList.remove('is-hidden');
+    paypayResultado.removeAttribute('hidden');
+    paypayResultado.setAttribute('aria-hidden', 'false');
+  }
+
   function limpar() {
     estado = null;
     if (!mensagem) return;
@@ -259,12 +394,14 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
   function aplicarCondicoes() {
     const tipo = form?.querySelector<HTMLInputElement>('input[name="tipoConsulta"]:checked')?.value || 'Online';
     const online = tipo === 'Online';
+    const paypayAtivo = online && pagamentoOnline?.value === 'PayPay';
 
     alternar(form?.querySelector('[data-grupo="plataforma"]'), online);
     alternar(form?.querySelector('[data-grupo="agendamento"]'), !online);
     alternar(form?.querySelector('[data-grupo="advogado"]'), !online);
     alternar(form?.querySelector('[data-grupo="pagamento-online"]'), online);
     alternar(form?.querySelector('[data-grupo="pagamento-presencial"]'), !online);
+    alternar(form?.querySelector('[data-grupo="paypay-metodo"]'), paypayAtivo);
 
     // Só pode haver um método de pagamento activo de cada vez.
     if (pagamentoOnline) {
@@ -274,6 +411,10 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
     if (pagamentoPresencial) {
       pagamentoPresencial.required = !online;
       if (online) pagamentoPresencial.value = '';
+    }
+    if (paypayMetodo) {
+      paypayMetodo.required = paypayAtivo;
+      if (!paypayAtivo) paypayMetodo.value = 'instant';
     }
 
     if (plataforma) plataforma.required = online;
@@ -289,6 +430,188 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
   form?.querySelectorAll<HTMLInputElement>('input[name="tipoConsulta"]').forEach((radio) => {
     radio.addEventListener('change', aplicarCondicoes);
   });
+  pagamentoOnline?.addEventListener('change', () => {
+    limparPayPayResultado();
+    aplicarCondicoes();
+  });
+
+  // Passos do formulário
+  let passoAtual = 1;
+  const totalPassos = 3;
+
+  function mostrarPasso(n: number) {
+    passoAtual = Math.min(Math.max(n, 1), totalPassos);
+    form?.querySelectorAll<HTMLElement>('[data-step]').forEach((el) => {
+      const ativo = el.dataset.step === String(passoAtual);
+      el.toggleAttribute('hidden', !ativo);
+      el.classList.toggle('is-active', ativo);
+      el.setAttribute('aria-hidden', String(!ativo));
+    });
+    aplicarCondicoes();
+    form?.querySelectorAll<HTMLElement>('[data-step-indicator]').forEach((el) => {
+      const num = Number(el.dataset.stepIndicator || 0);
+      el.classList.toggle('is-active', num === passoAtual);
+      el.classList.toggle('is-done', num < passoAtual);
+    });
+    if (btnVoltar) btnVoltar.hidden = passoAtual === 1;
+    if (btnContinuar) btnContinuar.hidden = passoAtual === totalPassos;
+    if (btn) btn.hidden = passoAtual !== totalPassos;
+    if (passoAtual === totalPassos) preencherResumo();
+    const topo = form?.getBoundingClientRect();
+    if (topo && (topo.top < 0 || topo.top > 120)) {
+      window.scrollTo({ top: window.scrollY + topo.top - 100, behavior: 'smooth' });
+    }
+  }
+
+  function campoVisivel(campo: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) {
+    if (campo.disabled) return false;
+    const grupo = campo.closest('[data-grupo]') as HTMLElement | null;
+    if (grupo && (grupo.hidden || grupo.classList.contains('is-hidden'))) return false;
+    const passo = campo.closest('[data-step]') as HTMLElement | null;
+    if (passo && (passo.hidden || passo.classList.contains('is-hidden'))) return false;
+    return true;
+  }
+
+  async function validarPasso(n: number): Promise<boolean> {
+    if (n === 1) {
+      const nome = form?.querySelector<HTMLInputElement>('#nome');
+      const biCampo = form?.querySelector<HTMLInputElement>('#bi');
+      let ok = true;
+
+      if (nome) {
+        const nomeOk = nome.value.trim().length >= 2;
+        nome.setCustomValidity(nomeOk ? '' : '');
+        if (!nomeOk) { if (ok) nome.reportValidity(); ok = false; }
+      }
+
+      // Telefone: validação internacional quando disponível; fallback por comprimento.
+      let telefoneOk = false;
+      try {
+        telefoneOk = await validarTelefone();
+      } catch {
+        telefoneOk = false;
+      }
+      if (!telefoneOk && telefone) {
+        const digitos = telefone.value.replace(/\D/g, '');
+        if (digitos.length >= 7) {
+          // fallback aceitável: número preenchido (lib pode não ter carregado)
+          telefoneOk = true;
+          telefone.setCustomValidity('');
+          if (erroTelefone) erroTelefone.textContent = '';
+          if (pais) pais.value = paisTelefone(telefone).toUpperCase();
+          try { if (telefoneCompleto) telefoneCompleto.value = await numeroTelefone(telefone); } catch { /* noop */ }
+        } else {
+          telefone.setCustomValidity(traduzir(TEXTO_TELEFONE, obterIdioma()));
+          if (erroTelefone) erroTelefone.textContent = traduzir(TEXTO_TELEFONE, obterIdioma());
+        }
+      }
+      if (!telefoneOk) { if (ok) telefone?.reportValidity(); ok = false; }
+
+      if (biCampo) {
+        const biOk = biCampo.checkValidity();
+        if (!biOk) { if (ok) biCampo.reportValidity(); ok = false; }
+      }
+
+      if (!ok) mostrar(TEXTO_CAMPOS, 'campo');
+      return ok;
+    }
+    if (n === 2) {
+      // garantir condições actualizadas
+      aplicarCondicoes();
+      const campos = Array.from(form?.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[data-step="2"] input, [data-step="2"] select, [data-step="2"] textarea') || []);
+      let ok = true;
+      for (const campo of campos) {
+        if (!campoVisivel(campo)) continue;
+        if (!campo.checkValidity()) {
+          if (ok) campo.reportValidity();
+          ok = false;
+        }
+      }
+      const dataOk = validarData();
+      if (!dataOk) {
+        if (ok) data?.reportValidity();
+        ok = false;
+      }
+      const pagamentoOk = validarPagamento();
+      if (!pagamentoOk) ok = false;
+      if (!ok) mostrar(TEXTO_CAMPOS, 'campo');
+      return ok;
+    }
+    return true;
+  }
+
+  function valorCampo(id: string): string {
+    const el = form?.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('#' + id);
+    if (!el) return '';
+    if (el instanceof HTMLSelectElement) return el.options[el.selectedIndex]?.text?.trim() || el.value.trim();
+    return el.value.trim();
+  }
+
+  function preencherResumo() {
+    const set = (k: string, v: string) => {
+      const el = form?.querySelector<HTMLElement>('[data-resumo="' + k + '"]');
+      if (el) el.textContent = v || '—';
+    };
+    const mostrarLinha = (k: string, visivel: boolean) => {
+      const row = form?.querySelector<HTMLElement>('[data-resumo-row="' + k + '"]');
+      if (row) row.toggleAttribute('hidden', !visivel);
+    };
+    const tipo = form?.querySelector<HTMLInputElement>('input[name="tipoConsulta"]:checked')?.value || 'Online';
+    const online = tipo === 'Online';
+    set('nome', valorCampo('nome'));
+    set('telefone', telefoneCompleto?.value || valorCampo('telefone'));
+    set('bi', valorCampo('bi'));
+    set('tipo', tipo);
+    set('assunto', valorCampo('assunto'));
+    const pagamento = form?.querySelector<HTMLSelectElement>('select[name="pagamento"]:not(:disabled)')?.value || '';
+    set('pagamento', pagamento);
+    set('plataforma', valorCampo('plataforma'));
+    set('data', valorCampo('data'));
+    set('hora', valorCampo('hora'));
+    const advogado = valorCampo('advogado');
+    set('advogado', advogado || 'Nenhum');
+    mostrarLinha('plataforma', online);
+    mostrarLinha('data', !online);
+    mostrarLinha('hora', !online);
+    mostrarLinha('advogado', !online);
+  }
+
+  btnContinuar?.addEventListener('click', async () => {
+    limpar();
+    try {
+      if (passoAtual === 1) {
+        const ok = await validarPasso(1);
+        if (ok) { aplicarCondicoes(); mostrarPasso(2); }
+        return;
+      }
+      if (passoAtual === 2) {
+        const ok = await validarPasso(2);
+        if (ok) mostrarPasso(3);
+        return;
+      }
+    } catch (err) {
+      console.warn('[JPires] Erro ao validar passo:', err);
+      // fallback: tenta avançar só com validação nativa básica
+      const passo = form?.querySelector<HTMLElement>('[data-step="' + passoAtual + '"]');
+      const campos = Array.from(passo?.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input, select, textarea') || []);
+      const invalido = campos.find((c) => !c.disabled && !c.checkValidity());
+      if (invalido) {
+        invalido.reportValidity();
+        mostrar(TEXTO_CAMPOS, 'campo');
+      } else {
+        aplicarCondicoes();
+        mostrarPasso(passoAtual + 1);
+      }
+    }
+  });
+
+  btnVoltar?.addEventListener('click', () => {
+    limpar();
+    mostrarPasso(passoAtual - 1);
+  });
+
+  aplicarCondicoes();
+  mostrarPasso(1);
 
   // BI: o visitante pode escrever em minúsculas; guardamos sempre em maiúsculas.
   bi?.addEventListener('input', () => {
@@ -369,6 +692,7 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
   form?.addEventListener('submit', async (event) => {
     event.preventDefault();
     limpar();
+    limparPayPayResultado();
 
     const telefoneOk = await validarTelefone();
     const dataOk = validarData();
@@ -381,13 +705,57 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
     }
 
     const online = form.querySelector<HTMLInputElement>('input[name="tipoConsulta"]:checked')?.value === 'Online';
+    const pagamentoSelecionado = form.querySelector<HTMLSelectElement>('select[name="pagamento"]:not(:disabled)')?.value || '';
+    const usarPayPay = online && pagamentoSelecionado === 'PayPay';
     const ref = gerarReferencia();
     if (referencia) referencia.value = ref;
 
     if (btn) btn.disabled = true;
     mostrar(TEXTO_ENVIANDO, 'enviando');
 
+    let paypayDados: { method: string; dynamic_link?: string | null; entity_id?: string | null; reference_id?: string | null; trade_no?: string | null } | null = null;
     try {
+
+      if (usarPayPay) {
+        const endpointPayPay = (form.dataset.paypayEndpoint || '').trim();
+        const valorPayPay = (form.dataset.paypayAmount || '').trim();
+        if (!endpointPayPay || !valorPayPay) {
+          mostrar(TEXTO_PAYPAY_INDISPONIVEL, 'erro');
+          return;
+        }
+        mostrar(TEXTO_PAYPAY_A_GERAR, 'enviando');
+        const metodo = paypayMetodo?.value === 'reference' ? 'reference' : 'instant';
+        const respostaPayPay = await fetch(endpointPayPay, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            amount: valorPayPay,
+            out_trade_no: ref,
+            subject: 'Consulta juridica - JPires',
+            method: metodo,
+          }),
+        });
+        let dadosPayPay: any = null;
+        try { dadosPayPay = await respostaPayPay.json(); } catch { /* resposta inválida */ }
+        if (!respostaPayPay.ok || !dadosPayPay?.ok) {
+          console.warn('[JPires] PayPay falhou:', dadosPayPay?.error ?? `HTTP ${respostaPayPay.status}`);
+          mostrar(TEXTO_PAYPAY_ERRO, 'erro');
+          return;
+        }
+        paypayDados = dadosPayPay;
+        if (paypayTradeNo) paypayTradeNo.value = String(dadosPayPay.trade_no || '');
+        if (paypayReferenceId) paypayReferenceId.value = String(dadosPayPay.reference_id || '');
+        if (paypayEntityId) paypayEntityId.value = String(dadosPayPay.entity_id || '');
+        if (paypayDynamicLink) paypayDynamicLink.value = String(dadosPayPay.dynamic_link || '');
+        mostrarPayPayResultado(dadosPayPay);
+        mostrar(TEXTO_ENVIANDO, 'enviando');
+      } else {
+        if (paypayTradeNo) paypayTradeNo.value = '';
+        if (paypayReferenceId) paypayReferenceId.value = '';
+        if (paypayEntityId) paypayEntityId.value = '';
+        if (paypayDynamicLink) paypayDynamicLink.value = '';
+      }
+
       const resposta = await fetch(form.dataset.endpoint ?? '', {
         method: 'POST',
         body: new FormData(form),
@@ -411,10 +779,21 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
       limparTelefone(telefone);
       if (pais) pais.value = 'AO';
       if (telefoneCompleto) telefoneCompleto.value = '';
+      if (paypayTradeNo) paypayTradeNo.value = '';
+      if (paypayReferenceId) paypayReferenceId.value = '';
+      if (paypayEntityId) paypayEntityId.value = '';
+      if (paypayDynamicLink) paypayDynamicLink.value = '';
       aplicarCondicoes();
+      mostrarPasso(1);
       mostrarSucesso(ref, online);
+      if (paypayDados) mostrarPayPayResultado(paypayDados);
     } catch {
-      mostrar(TEXTO_ERRO, 'erro');
+      if (paypayDados) {
+        mostrarPayPayResultado(paypayDados);
+        mostrar(TEXTO_PAYPAY_PARCIAL, 'erro');
+      } else {
+        mostrar(TEXTO_ERRO, 'erro');
+      }
     } finally {
       if (btn) btn.disabled = false;
     }
@@ -425,9 +804,9 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
   .booking-form {
     box-sizing: border-box;
     width: 100%;
-    padding: clamp(1.5rem, 3vw, 2.75rem);
+    padding: clamp(1.35rem, 3vw, 2.5rem);
     border: 1px solid var(--border-default);
-    border-radius: 8px;
+    border-radius: 12px;
     background: var(--surface-dark);
     box-shadow: var(--shadow-form);
   }
@@ -435,16 +814,34 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
   .booking-fieldset {
     border: 0;
     margin: 0 0 var(--space-4);
-    padding: 0;
+    padding: 0 0 var(--space-4);
     min-width: 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .booking-fieldset:last-of-type {
+    margin-bottom: var(--space-3);
+    padding-bottom: 0;
+    border-bottom: 0;
   }
 
   .booking-fieldset legend {
     font-family: var(--font-heading);
-    font-size: clamp(1.25rem, 2vw, 1.6rem);
-    color: var(--text-accent-on-dark);
+    font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+    color: var(--text-on-dark);
     margin-bottom: var(--space-3);
     padding: 0;
+    line-height: 1.2;
+  }
+
+  .booking-fieldset legend::after {
+    content: '';
+    display: block;
+    width: 2.5rem;
+    height: 2px;
+    margin-top: 0.7rem;
+    background: var(--surface-accent);
+    border-radius: 999px;
   }
 
   .form-group {
@@ -567,17 +964,22 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
   .btn-primary {
     background: var(--surface-accent);
     color: var(--text-on-accent);
-    border: none;
-    padding: 0.85rem 1.75rem;
+    border: 1px solid var(--surface-accent);
+    padding: 0.95rem 1.9rem;
     font-family: var(--font-body);
-    font-size: 1rem;
+    font-size: 0.98rem;
     font-weight: 600;
-    border-radius: 6px;
+    letter-spacing: 0.01em;
+    border-radius: 8px;
     cursor: pointer;
+    min-width: min(100%, 15rem);
+    transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
   }
 
   .btn-primary:hover {
     background: var(--surface-accent-light);
+    border-color: var(--surface-accent-light);
+    transform: translateY(-1px);
   }
 
   .btn-primary:disabled {
@@ -621,5 +1023,228 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
 
   .form-honey {
     display: none;
+  }
+
+  .booking-stepper {
+    display: grid;
+    grid-template-columns: auto 1fr auto 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: var(--space-4);
+    padding: 0.2rem 0 0.4rem;
+  }
+
+  .booking-stepper__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-width: 0;
+    color: var(--text-secondary-on-dark);
+  }
+
+  .booking-stepper__num {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-field);
+    background: var(--surface-glass);
+    color: var(--text-secondary-on-dark);
+    font-size: 0.82rem;
+    font-weight: 700;
+    flex: 0 0 auto;
+  }
+
+  .booking-stepper__label {
+    font-size: 0.88rem;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .booking-stepper__line {
+    height: 1px;
+    background: var(--border-field);
+    width: 100%;
+  }
+
+  .booking-stepper__item.is-active .booking-stepper__num,
+  .booking-stepper__item.is-done .booking-stepper__num {
+    background: var(--surface-accent);
+    border-color: var(--surface-accent);
+    color: var(--text-on-accent);
+  }
+
+  .booking-stepper__item.is-active .booking-stepper__label {
+    color: var(--text-on-dark);
+    font-weight: 600;
+  }
+
+  .booking-stepper__item.is-done .booking-stepper__label {
+    color: var(--text-on-dark);
+  }
+
+  .booking-step[hidden] {
+    display: none !important;
+  }
+
+  .booking-confirm__eyebrow {
+    margin: 0 0 0.55rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-accent);
+  }
+
+  .booking-confirm__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    color: var(--text-on-dark);
+    line-height: 1.2;
+  }
+
+  .booking-confirm__title::after {
+    content: '';
+    display: block;
+    width: 2.5rem;
+    height: 2px;
+    margin-top: 0.7rem;
+    background: var(--surface-accent);
+    border-radius: 999px;
+  }
+
+  .booking-confirm__intro {
+    margin: 1rem 0 1.25rem;
+    color: var(--text-secondary-on-dark);
+    line-height: 1.7;
+  }
+
+  .booking-summary {
+    display: grid;
+    gap: 0;
+    border: 1px solid var(--border-field);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--surface-glass);
+  }
+
+  .booking-summary__row {
+    display: grid;
+    grid-template-columns: minmax(0, 180px) minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .booking-summary__row:last-child {
+    border-bottom: 0;
+  }
+
+  .booking-summary__row[hidden] {
+    display: none !important;
+  }
+
+  .booking-summary__label {
+    color: var(--text-secondary-on-dark);
+    font-size: 0.92rem;
+  }
+
+  .booking-summary__value {
+    color: var(--text-on-dark);
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .booking-actions {
+    gap: 0.85rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text-on-dark);
+    border: 1px solid var(--border-field);
+    padding: 0.95rem 1.5rem;
+    font-family: var(--font-body);
+    font-size: 0.98rem;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    min-width: min(100%, 10rem);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--border-accent-light);
+    background: var(--surface-glass);
+  }
+
+  @media (max-width: 720px) {
+    .booking-stepper {
+      grid-template-columns: 1fr;
+      gap: 0.55rem;
+    }
+    .booking-stepper__line {
+      display: none;
+    }
+    .booking-summary__row {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+  }
+
+  .paypay-resultado {
+    margin-top: var(--space-3);
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--border-accent-soft);
+    border-radius: 6px;
+    background: var(--surface-glass-strong);
+    color: var(--text-on-dark);
+  }
+
+  .paypay-resultado__titulo {
+    margin: 0 0 0.4rem;
+    font-weight: 600;
+    color: var(--text-on-dark);
+  }
+
+  .paypay-resultado__texto {
+    margin: 0;
+    color: var(--text-secondary-on-dark);
+    line-height: 1.6;
+  }
+
+  .paypay-link {
+    display: inline-flex;
+    margin-top: 0.85rem;
+    padding: 0.7rem 1rem;
+    border-radius: 6px;
+    background: var(--surface-accent);
+    color: var(--text-on-accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .paypay-link:hover {
+    background: var(--surface-accent-light);
+  }
+
+  .paypay-ref {
+    margin-top: 0.85rem;
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .paypay-ref p {
+    margin: 0;
+    color: var(--text-on-dark);
+  }
+
+  .paypay-ref__label {
+    color: var(--text-secondary-on-dark);
   }
 </style>
