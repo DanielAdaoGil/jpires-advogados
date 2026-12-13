@@ -127,7 +127,8 @@ const endpoint = `https://formsubmit.co/ajax/${site.emailConsultas}`;
       <select id="pagamento-online" name="pagamento" disabled>
         <option value="Pagamento por Referência" selected>Pagamento por Referência</option>
         <option value="Multicaixa Express">Multicaixa Express</option>
-        <option value="PayPay">PayPay</option>
+        {/* PayPay fica oculto até existir servidor com credenciais (data-paypay-endpoint/amount).
+            A lógica de PayPay continua no script, pronta a reactivar. */}
       </select>
       <span class="form-error" aria-live="polite"></span>
     </div>
