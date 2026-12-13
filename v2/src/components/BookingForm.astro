@@ -4,18 +4,17 @@ import { t, type Lang } from '../i18n/index.ts';
 
 interface Props {
   lang: Lang;
-  advogados: string[];
 }
 
-const { lang = 'pt', advogados = [] } = Astro.props;
-const endpoint = `https://formsubmit.co/ajax/${site.email}`;
+const { lang = 'pt' } = Astro.props;
+const endpoint = `https://formsubmit.co/ajax/${site.emailConsultas}`;
 
 ---
 
 <form
   class="booking-form"
   method="POST"
-  action={`https://formsubmit.co/${site.email}`}
+  action={`https://formsubmit.co/${site.emailConsultas}`}
   data-endpoint={endpoint}
   data-paypay-endpoint=""
   data-paypay-amount=""
@@ -124,9 +123,10 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
     </div>
 
     <div class="form-group" data-grupo="pagamento-online">
-      <label for="pagamento-online">Pagamento</label>
+      <label for="pagamento-online">Forma de Pagamento</label>
       <select id="pagamento-online" name="pagamento" disabled>
         <option value="Pagamento por Referência" selected>Pagamento por Referência</option>
+        <option value="Multicaixa Express">Multicaixa Express</option>
         <option value="PayPay">PayPay</option>
       </select>
       <span class="form-error" aria-live="polite"></span>
@@ -143,12 +143,11 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
 
 
     <div class="form-group" data-grupo="pagamento-presencial" hidden>
-      <label for="pagamento-presencial">Pagamento</label>
+      <label for="pagamento-presencial">Forma de Pagamento</label>
       <select id="pagamento-presencial" name="pagamento" disabled>
         <option value="">Seleccione uma opção</option>
-        <option value="Pagamento presencial">Pagamento presencial</option>
-        <option value="Em cache">Em cache</option>
-        <option value="Por express">Por express</option>
+        <option value="Numerário">Numerário</option>
+        <option value="Multicaixa Express">Multicaixa Express</option>
         <option value="Transferência bancária">Transferência bancária</option>
       </select>
       <span class="form-error" aria-live="polite"></span>
@@ -182,11 +181,29 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
     </div>
 
     <div class="form-group" data-grupo="advogado" hidden>
-      <label for="advogado">Advogado</label>
-      <select id="advogado" name="advogado" disabled>
-        <option value="Nenhum">Nenhum</option>
-        {advogados.map((nome) => <option value={nome}>{nome}</option>)}
-      </select>
+      <span class="group-label" id="label-escolher-advogado">Escolher Advogado?</span>
+      <div class="radio-row" role="radiogroup" aria-labelledby="label-escolher-advogado">
+        <label class="radio-card">
+          <input type="radio" name="escolherAdvogado" value="Sim" disabled />
+          <span>Sim</span>
+        </label>
+        <label class="radio-card">
+          <input type="radio" name="escolherAdvogado" value="Não" checked disabled />
+          <span>Não</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="form-group is-hidden" data-grupo="advogado-lista" hidden aria-hidden="true">
+      <label for="advogado-nome">Advogado</label>
+      <input
+        id="advogado-nome"
+        name="advogado"
+        type="text"
+        placeholder="Insira o nome do Advogado que deseja"
+        disabled
+      />
+      <span class="form-error" aria-live="polite"></span>
     </div>
   </fieldset>
 
@@ -201,7 +218,7 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
       <div class="booking-summary__row"><span class="booking-summary__label">Nº do BI</span><strong class="booking-summary__value" data-resumo="bi"></strong></div>
       <div class="booking-summary__row"><span class="booking-summary__label">Tipo de Consulta</span><strong class="booking-summary__value" data-resumo="tipo"></strong></div>
       <div class="booking-summary__row"><span class="booking-summary__label">Assunto</span><strong class="booking-summary__value" data-resumo="assunto"></strong></div>
-      <div class="booking-summary__row"><span class="booking-summary__label">Pagamento</span><strong class="booking-summary__value" data-resumo="pagamento"></strong></div>
+      <div class="booking-summary__row"><span class="booking-summary__label">Forma de Pagamento</span><strong class="booking-summary__value" data-resumo="pagamento"></strong></div>
       <div class="booking-summary__row" data-resumo-row="plataforma"><span class="booking-summary__label">Plataforma</span><strong class="booking-summary__value" data-resumo="plataforma"></strong></div>
       <div class="booking-summary__row" data-resumo-row="data"><span class="booking-summary__label">Data</span><strong class="booking-summary__value" data-resumo="data"></strong></div>
       <div class="booking-summary__row" data-resumo-row="hora"><span class="booking-summary__label">Hora</span><strong class="booking-summary__value" data-resumo="hora"></strong></div>
@@ -276,16 +293,14 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
   const TEXTO_TELEFONE = 'Número de telefone inválido para o país escolhido.';
   const TEXTO_DATA = 'Escolha uma data de segunda a sexta-feira.';
   const TEXTO_REFERENCIA = 'Pedido enviado. Referência:';
-  const TEXTO_ONLINE = 'O link da reunião será enviado por email após a confirmação.';
-  const TEXTO_PRESENCIAL = 'As instruções de pagamento e a confirmação serão enviadas por email.';
   const TEXTO_PAYPAY_INDISPONIVEL = 'O pagamento PayPay não está disponível neste momento. Seleccione "Pagamento por Referência" ou contacte-nos directamente.';
   const TEXTO_PAYPAY_A_GERAR = 'A gerar pagamento PayPay...';
   const TEXTO_PAYPAY_ERRO = 'Não foi possível gerar o pagamento PayPay. Tente novamente ou seleccione outra forma de pagamento.';
-  const TEXTO_PAYPAY_GERADO = 'Pagamento PayPay gerado. Conclua o pagamento e aguarde a confirmação por email.';
+  const TEXTO_PAYPAY_GERADO = 'Pagamento PayPay gerado. Conclua o pagamento.';
   const TEXTO_PAYPAY_REF = 'Use a referência abaixo para pagar no Multicaixa.';
   const TEXTO_PAYPAY_PARCIAL = 'O pagamento PayPay foi gerado, mas o pedido não foi enviado. Contacte-nos e indique a referência.';
 
-  type Estado = { tipo: 'erro' | 'enviando' | 'campo' | 'sucesso'; original?: string; referencia?: string; online?: boolean };
+  type Estado = { tipo: 'erro' | 'enviando' | 'campo' | 'sucesso'; original?: string; referencia?: string };
   let estado: Estado | null = null;
 
   function mostrar(original: string, tipo: Estado['tipo']) {
@@ -295,8 +310,8 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
     mensagem.className = 'form-message ' + tipo;
   }
 
-  function mostrarSucesso(ref: string, online: boolean) {
-    estado = { tipo: 'sucesso', referencia: ref, online };
+  function mostrarSucesso(ref: string) {
+    estado = { tipo: 'sucesso', referencia: ref };
     actualizarMensagem();
   }
 
@@ -305,13 +320,8 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
     const langAtual = obterIdioma();
 
     if (estado.tipo === 'sucesso' && estado.referencia) {
-      const nota = estado.online ? TEXTO_ONLINE : TEXTO_PRESENCIAL;
       mensagem.textContent =
-        traduzir(TEXTO_REFERENCIA, langAtual) +
-        ' ' +
-        estado.referencia +
-        '. ' +
-        traduzir(nota, langAtual);
+        traduzir(TEXTO_REFERENCIA, langAtual) + ' ' + estado.referencia + '.';
     } else if (estado.original) {
       mensagem.textContent = traduzir(estado.original, langAtual);
     }
@@ -391,6 +401,21 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
       .forEach((campo) => { campo.disabled = !visivel; });
   }
 
+  function actualizarAdvogado() {
+    const lista = form?.querySelector<HTMLElement>('[data-grupo="advogado-lista"]');
+    if (!lista) return;
+    const tipo = form?.querySelector<HTMLInputElement>('input[name="tipoConsulta"]:checked')?.value || 'Online';
+    const questionarioVisivel = tipo !== 'Online';
+    const escolha = form?.querySelector<HTMLInputElement>('input[name="escolherAdvogado"]:checked')?.value || 'Não';
+    const mostrarLista = questionarioVisivel && escolha === 'Sim';
+    alternar(lista, mostrarLista);
+    const campo = lista.querySelector<HTMLInputElement>('input[name="advogado"]');
+    if (campo) {
+      campo.required = mostrarLista;
+      if (!mostrarLista) campo.value = '';
+    }
+  }
+
   function aplicarCondicoes() {
     const tipo = form?.querySelector<HTMLInputElement>('input[name="tipoConsulta"]:checked')?.value || 'Online';
     const online = tipo === 'Online';
@@ -399,6 +424,7 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
     alternar(form?.querySelector('[data-grupo="plataforma"]'), online);
     alternar(form?.querySelector('[data-grupo="agendamento"]'), !online);
     alternar(form?.querySelector('[data-grupo="advogado"]'), !online);
+    actualizarAdvogado();
     alternar(form?.querySelector('[data-grupo="pagamento-online"]'), online);
     alternar(form?.querySelector('[data-grupo="pagamento-presencial"]'), !online);
     alternar(form?.querySelector('[data-grupo="paypay-metodo"]'), paypayAtivo);
@@ -429,6 +455,9 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
 
   form?.querySelectorAll<HTMLInputElement>('input[name="tipoConsulta"]').forEach((radio) => {
     radio.addEventListener('change', aplicarCondicoes);
+  });
+  form?.querySelectorAll<HTMLInputElement>('input[name="escolherAdvogado"]').forEach((radio) => {
+    radio.addEventListener('change', actualizarAdvogado);
   });
   pagamentoOnline?.addEventListener('change', () => {
     limparPayPayResultado();
@@ -568,7 +597,7 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
     set('plataforma', valorCampo('plataforma'));
     set('data', valorCampo('data'));
     set('hora', valorCampo('hora'));
-    const advogado = valorCampo('advogado');
+    const advogado = form?.querySelector<HTMLInputElement>('#advogado-nome')?.value.trim() || '';
     set('advogado', advogado || 'Nenhum');
     mostrarLinha('plataforma', online);
     mostrarLinha('data', !online);
@@ -785,7 +814,7 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
       if (paypayDynamicLink) paypayDynamicLink.value = '';
       aplicarCondicoes();
       mostrarPasso(1);
-      mostrarSucesso(ref, online);
+      mostrarSucesso(ref);
       if (paypayDados) mostrarPayPayResultado(paypayDados);
     } catch {
       if (paypayDados) {
@@ -872,6 +901,7 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
     border-radius: 6px;
     background: var(--surface-glass);
     color: var(--text-on-dark);
+    color-scheme: light;
   }
 
   .form-group textarea {
@@ -879,9 +909,9 @@ const endpoint = `https://formsubmit.co/ajax/${site.email}`;
     resize: vertical;
   }
 
-  .form-group select option {
-    background: var(--surface-dark);
-    color: var(--text-on-dark);
+  :global(.form-group select option) {
+    background: var(--surface-page);
+    color: var(--text-option);
   }
 
   .form-group input::placeholder,

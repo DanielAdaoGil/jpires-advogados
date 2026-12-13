@@ -2,14 +2,10 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BookingForm from '../../components/BookingForm.astro';
 import BackLink from '../../components/BackLink.astro';
-import { getCollection } from 'astro:content';
 import { t } from '../../i18n/index.ts';
 import { withBase } from '../../utils/url.ts';
 
 const lang = 'pt';
-const advogados = (await getCollection('equipa'))
-  .sort((a, b) => a.data.ordem - b.data.ordem)
-  .map((pessoa) => pessoa.data.nome);
 ---
 
 <BaseLayout title={t(lang, 'contactos.agendarConsulta')} lang={lang} current="/contactos/">
@@ -21,8 +17,8 @@ const advogados = (await getCollection('equipa'))
         <p class="booking-eyebrow">JPires</p>
         <h1 class="booking-title">{t(lang, 'contactos.agendarConsulta')}</h1>
         <p class="booking-intro">
-          Preencha os dados abaixo para pedir uma consulta. A referência gerada é enviada por
-          email; as instruções de pagamento e o link da reunião serão enviados depois.
+          Preencha os dados abaixo para pedir uma consulta. No final recebe uma referência de
+          pedido e as instruções seguintes.
         </p>
       </div>
 
@@ -46,13 +42,13 @@ const advogados = (await getCollection('equipa'))
             <span class="booking-note__step">03</span>
             <div>
               <p class="booking-note__title">Confirmação</p>
-              <p class="booking-note__text">Recebe uma referência de pedido e as instruções seguintes por email.</p>
+              <p class="booking-note__text">Recebe uma referência de pedido e as instruções seguintes.</p>
             </div>
           </div>
         </div>
 
         <div class="booking-main">
-          <BookingForm lang={lang} advogados={advogados} />
+          <BookingForm lang={lang} />
         </div>
       </div>
     </div>

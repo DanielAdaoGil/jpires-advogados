@@ -64,6 +64,7 @@
 
   /* Texto */
   --text-primary: var(--ink);
+  --text-option: #000000;
   --text-on-dark: var(--paper);
   --text-on-accent: var(--ink);
   --text-secondary: var(--brown-dark);
