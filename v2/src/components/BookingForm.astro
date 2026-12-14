@@ -1,6 +1,8 @@
 ---
+import { getCollection } from 'astro:content';
 import { site } from '../data/site.ts';
 import { t, type Lang } from '../i18n/index.ts';
+import { withBase } from '../utils/url.ts';
 
 interface Props {
   lang: Lang;
@@ -8,6 +10,11 @@ interface Props {
 
 const { lang = 'pt' } = Astro.props;
 const endpoint = `https://formsubmit.co/ajax/${site.emailConsultas}`;
+
+// Áreas de especialidade da JPires, pela ordem usada na página de Áreas.
+const areas = (await getCollection('areas'))
+  .sort((a, b) => a.data.ordem - b.data.ordem)
+  .map((area) => area.data.titulo);
 
 ---
 
@@ -85,17 +92,35 @@ const endpoint = `https://formsubmit.co/ajax/${site.emailConsultas}`;
     </div>
 
     <div class="form-group">
-      <label for="bi">Nº do BI</label>
+      <label for="email">Email</label>
       <input
-        id="bi"
-        name="bi"
-        type="text"
+        id="email"
+        name="email"
+        type="email"
         required
-        maxlength="14"
-        pattern="[0-9]{9}[A-Z]{2}[0-9]{3}"
-        placeholder="123456789AB123"
+        autocomplete="email"
+        inputmode="email"
+        spellcheck="false"
+        placeholder="nome@exemplo.com"
+        aria-describedby="erro-email"
       />
-      <span class="form-error" aria-live="polite"></span>
+      <span class="form-error" id="erro-email" aria-live="polite"></span>
+    </div>
+
+    <div class="form-group form-consent">
+      <label class="checkbox-line" for="consentimento">
+        <input type="checkbox" id="consentimento" name="consentimento" value="Sim" required />
+        <span>Autorizo o tratamento dos meus dados para responder a este pedido.</span>
+      </label>
+      <a
+        class="consent-link"
+        href={withBase('/privacidade/')}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Consultar a Política de Privacidade
+      </a>
+      <span class="form-error" id="erro-consentimento" aria-live="polite"></span>
     </div>
   </fieldset>
 
@@ -117,15 +142,40 @@ const endpoint = `https://formsubmit.co/ajax/${site.emailConsultas}`;
     </div>
 
     <div class="form-group">
-      <label for="assunto">Assunto</label>
-      <textarea id="assunto" name="assunto" required minlength="5" rows="5"></textarea>
+      <label for="area-juridica">Área jurídica</label>
+      <select id="area-juridica" name="areaJuridica" required>
+        <option value="">Seleccione uma opção</option>
+        {areas.map((area) => (
+          <option value={area}>{area}</option>
+        ))}
+      </select>
+      <span class="form-error" aria-live="polite"></span>
+    </div>
+
+    <div class="form-group">
+      <label for="assunto">Breve descrição</label>
+      <textarea
+        id="assunto"
+        name="assunto"
+        required
+        minlength="10"
+        maxlength="600"
+        rows="4"
+        placeholder="Descreva brevemente o assunto... Ex.: constituição de sociedade, revisão de contrato de arrendamento."
+        aria-describedby="assunto-ajuda"
+      ></textarea>
+      <p class="form-help" id="assunto-ajuda">
+        <span>Não envie documentos nem dados confidenciais nesta fase.</span>
+        <span class="form-counter" id="assunto-contador" data-no-translate>0/600</span>
+      </p>
       <span class="form-error" aria-live="polite"></span>
     </div>
 
     <div class="form-group" data-grupo="pagamento-online">
       <label for="pagamento-online">Forma de Pagamento</label>
       <select id="pagamento-online" name="pagamento" disabled>
-        <option value="Pagamento por Referência" selected>Pagamento por Referência</option>
+        <option value="" selected>Seleccione uma opção</option>
+        <option value="Pagamento por Referência">Pagamento por Referência</option>
         <option value="Multicaixa Express">Multicaixa Express</option>
         <option value="Transferência bancária">Transferência bancária</option>
         {/* PayPay fica oculto até existir servidor com credenciais (data-paypay-endpoint/amount).
@@ -185,8 +235,14 @@ const endpoint = `https://formsubmit.co/ajax/${site.emailConsultas}`;
         <select id="hora" name="hora" disabled>
           <option value="">Seleccione uma opção</option>
         </select>
+        <p class="form-help">Hora de Luanda (GMT+1).</p>
       </div>
     </div>
+
+    <p class="booking-policy">
+      As faltas não dão direito a reembolso. As remarcações devem ser pedidas com pelo menos
+      48 horas de antecedência.
+    </p>
 
     <div class="form-group" data-grupo="advogado" hidden>
       <span class="group-label" id="label-escolher-advogado">Escolher Advogado?</span>
@@ -223,9 +279,10 @@ const endpoint = `https://formsubmit.co/ajax/${site.emailConsultas}`;
     <div class="booking-summary">
       <div class="booking-summary__row"><span class="booking-summary__label">Nome completo</span><strong class="booking-summary__value" data-resumo="nome"></strong></div>
       <div class="booking-summary__row"><span class="booking-summary__label">Telefone</span><strong class="booking-summary__value" data-resumo="telefone"></strong></div>
-      <div class="booking-summary__row"><span class="booking-summary__label">Nº do BI</span><strong class="booking-summary__value" data-resumo="bi"></strong></div>
+      <div class="booking-summary__row"><span class="booking-summary__label">Email</span><strong class="booking-summary__value" data-resumo="email"></strong></div>
       <div class="booking-summary__row"><span class="booking-summary__label">Tipo de Consulta</span><strong class="booking-summary__value" data-resumo="tipo"></strong></div>
-      <div class="booking-summary__row"><span class="booking-summary__label">Assunto</span><strong class="booking-summary__value" data-resumo="assunto"></strong></div>
+      <div class="booking-summary__row"><span class="booking-summary__label">Área jurídica</span><strong class="booking-summary__value" data-resumo="area"></strong></div>
+      <div class="booking-summary__row"><span class="booking-summary__label">Breve descrição</span><strong class="booking-summary__value" data-resumo="assunto"></strong></div>
       <div class="booking-summary__row"><span class="booking-summary__label">Forma de Pagamento</span><strong class="booking-summary__value" data-resumo="pagamento"></strong></div>
       <div class="booking-summary__row" data-resumo-row="plataforma"><span class="booking-summary__label">Plataforma</span><strong class="booking-summary__value" data-resumo="plataforma"></strong></div>
       <div class="booking-summary__row" data-resumo-row="data"><span class="booking-summary__label">Data</span><strong class="booking-summary__value" data-resumo="data"></strong></div>
@@ -272,7 +329,13 @@ const endpoint = `https://formsubmit.co/ajax/${site.emailConsultas}`;
   const pais = document.querySelector<HTMLInputElement>('#pais');
   const telefone = document.querySelector<HTMLInputElement>('#telefone');
   const erroTelefone = document.querySelector<HTMLElement>('#erro-telefone');
-  const bi = document.querySelector<HTMLInputElement>('#bi');
+  const email = document.querySelector<HTMLInputElement>('#email');
+  const erroEmail = document.querySelector<HTMLElement>('#erro-email');
+  const consentimento = document.querySelector<HTMLInputElement>('#consentimento');
+  const erroConsentimento = document.querySelector<HTMLElement>('#erro-consentimento');
+  const areaJuridica = document.querySelector<HTMLSelectElement>('#area-juridica');
+  const assunto = document.querySelector<HTMLTextAreaElement>('#assunto');
+  const assuntoContador = document.querySelector<HTMLElement>('#assunto-contador');
   const data = document.querySelector<HTMLInputElement>('#data');
   const erroData = document.querySelector<HTMLElement>('#erro-data');
   const hora = document.querySelector<HTMLSelectElement>('#hora');
@@ -299,7 +362,10 @@ const endpoint = `https://formsubmit.co/ajax/${site.emailConsultas}`;
   const TEXTO_ENVIANDO = 'A enviar pedido...';
   const TEXTO_ERRO = 'Erro ao enviar o pedido. Tente novamente ou contacte-nos directamente.';
   const TEXTO_TELEFONE = 'Número de telefone inválido para o país escolhido.';
-  const TEXTO_DATA = 'Escolha uma data de segunda a sexta-feira.';
+  const TEXTO_EMAIL = 'Indique um email válido.';
+  const TEXTO_CONSENTIMENTO = 'Assinale a caixa de consentimento para continuar.';
+  const TEXTO_DATA = 'Escolha um dia útil, sem feriados.';
+  const TEXTO_SEM_HORAS = 'Não há horários livres nesta data. Escolha outro dia.';
   const TEXTO_REFERENCIA = 'Pedido enviado. Referência:';
   const TEXTO_PAYPAY_INDISPONIVEL = 'O pagamento PayPay não está disponível neste momento. Seleccione "Pagamento por Referência" ou contacte-nos directamente.';
   const TEXTO_PAYPAY_A_GERAR = 'A gerar pagamento PayPay...';
@@ -398,6 +464,9 @@ const endpoint = `https://formsubmit.co/ajax/${site.emailConsultas}`;
   document.addEventListener('jp:lang', () => {
     actualizarMensagem();
     if (telefone?.value.trim()) void validarTelefone();
+    if (email?.value.trim()) validarEmail();
+    if (consentimento?.checked === false && erroConsentimento?.textContent) validarConsentimento();
+    actualizarAgenda();
   });
 
   function alternar(grupo: Element | null, visivel: boolean) {
@@ -412,10 +481,8 @@ const endpoint = `https://formsubmit.co/ajax/${site.emailConsultas}`;
   function actualizarAdvogado() {
     const lista = form?.querySelector<HTMLElement>('[data-grupo="advogado-lista"]');
     if (!lista) return;
-    const tipo = form?.querySelector<HTMLInputElement>('input[name="tipoConsulta"]:checked')?.value || 'Online';
-    const questionarioVisivel = tipo !== 'Online';
     const escolha = form?.querySelector<HTMLInputElement>('input[name="escolherAdvogado"]:checked')?.value || 'Não';
-    const mostrarLista = questionarioVisivel && escolha === 'Sim';
+    const mostrarLista = escolha === 'Sim';
     alternar(lista, mostrarLista);
     const campo = lista.querySelector<HTMLInputElement>('input[name="advogado"]');
     if (campo) {
@@ -444,8 +511,8 @@ const endpoint = `https://formsubmit.co/ajax/${site.emailConsultas}`;
     const paypayAtivo = online && pagamentoOnline?.value === 'PayPay';
 
     alternar(form?.querySelector('[data-grupo="plataforma"]'), online);
-    alternar(form?.querySelector('[data-grupo="agendamento"]'), !online);
-    alternar(form?.querySelector('[data-grupo="advogado"]'), !online);
+    alternar(form?.querySelector('[data-grupo="agendamento"]'), true);
+    alternar(form?.querySelector('[data-grupo="advogado"]'), true);
     actualizarAdvogado();
     alternar(form?.querySelector('[data-grupo="pagamento-online"]'), online);
     alternar(form?.querySelector('[data-grupo="pagamento-presencial"]'), !online);
@@ -454,7 +521,6 @@ const endpoint = `https://formsubmit.co/ajax/${site.emailConsultas}`;
     // Só pode haver um método de pagamento activo de cada vez.
     if (pagamentoOnline) {
       pagamentoOnline.required = online;
-      if (!online) pagamentoOnline.value = 'Pagamento por Referência';
     }
     if (pagamentoPresencial) {
       pagamentoPresencial.required = !online;
@@ -466,8 +532,8 @@ const endpoint = `https://formsubmit.co/ajax/${site.emailConsultas}`;
     }
 
     if (plataforma) plataforma.required = online;
-    if (data) data.required = !online;
-    if (hora) hora.required = !online;
+    if (data) data.required = true;
+    if (hora) hora.required = true;
     actualizarIban();
   }
 
@@ -528,7 +594,6 @@ const endpoint = `https://formsubmit.co/ajax/${site.emailConsultas}`;
   async function validarPasso(n: number): Promise<boolean> {
     if (n === 1) {
       const nome = form?.querySelector<HTMLInputElement>('#nome');
-      const biCampo = form?.querySelector<HTMLInputElement>('#bi');
       let ok = true;
 
       if (nome) {
@@ -560,10 +625,8 @@ const endpoint = `https://formsubmit.co/ajax/${site.emailConsultas}`;
       }
       if (!telefoneOk) { if (ok) telefone?.reportValidity(); ok = false; }
 
-      if (biCampo) {
-        const biOk = biCampo.checkValidity();
-        if (!biOk) { if (ok) biCampo.reportValidity(); ok = false; }
-      }
+      if (!validarEmail()) { if (ok) email?.reportValidity(); ok = false; }
+      if (!validarConsentimento()) { if (ok) consentimento?.reportValidity(); ok = false; }
 
       if (!ok) mostrar(TEXTO_CAMPOS, 'campo');
       return ok;
@@ -613,20 +676,23 @@ const endpoint = `https://formsubmit.co/ajax/${site.emailConsultas}`;
     const online = tipo === 'Online';
     set('nome', valorCampo('nome'));
     set('telefone', telefoneCompleto?.value || valorCampo('telefone'));
-    set('bi', valorCampo('bi'));
+    set('email', valorCampo('email'));
     set('tipo', tipo);
+    set('area', valorCampo('area-juridica'));
     set('assunto', valorCampo('assunto'));
     const pagamento = form?.querySelector<HTMLSelectElement>('select[name="pagamento"]:not(:disabled)')?.value || '';
     set('pagamento', pagamento);
     set('plataforma', valorCampo('plataforma'));
-    set('data', valorCampo('data'));
+    const dataIso = valorCampo('data');
+    const dataPartes = dataIso.split('-');
+    set('data', dataPartes.length === 3 ? `${dataPartes[2]}/${dataPartes[1]}/${dataPartes[0]}` : dataIso);
     set('hora', valorCampo('hora'));
     const advogado = form?.querySelector<HTMLInputElement>('#advogado-nome')?.value.trim() || '';
     set('advogado', advogado || 'Nenhum');
     mostrarLinha('plataforma', online);
-    mostrarLinha('data', !online);
-    mostrarLinha('hora', !online);
-    mostrarLinha('advogado', !online);
+    mostrarLinha('data', true);
+    mostrarLinha('hora', true);
+    mostrarLinha('advogado', true);
   }
 
   btnContinuar?.addEventListener('click', async () => {
@@ -666,11 +732,36 @@ const endpoint = `https://formsubmit.co/ajax/${site.emailConsultas}`;
   aplicarCondicoes();
   mostrarPasso(1);
 
-  // BI: o visitante pode escrever em minúsculas; guardamos sempre em maiúsculas.
-  bi?.addEventListener('input', () => {
-    bi.value = bi.value.toUpperCase();
-    bi.setCustomValidity('');
-  });
+  // Email e consentimento: validação própria, com mensagens em todos os idiomas.
+  function validarEmail(): boolean {
+    if (!email) return true;
+    const valor = email.value.trim();
+    const formatoOk = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(valor);
+    const erro = formatoOk ? '' : traduzir(TEXTO_EMAIL, obterIdioma());
+    email.setCustomValidity(erro);
+    if (erroEmail) erroEmail.textContent = erro;
+    return formatoOk;
+  }
+
+  function validarConsentimento(): boolean {
+    if (!consentimento) return true;
+    const ok = consentimento.checked;
+    const erro = ok ? '' : traduzir(TEXTO_CONSENTIMENTO, obterIdioma());
+    consentimento.setCustomValidity(erro);
+    if (erroConsentimento) erroConsentimento.textContent = erro;
+    return ok;
+  }
+
+  email?.addEventListener('input', validarEmail);
+  email?.addEventListener('blur', validarEmail);
+  consentimento?.addEventListener('change', validarConsentimento);
+
+  function actualizarContador() {
+    if (!assunto || !assuntoContador) return;
+    assuntoContador.textContent = `${assunto.value.length}/600`;
+  }
+  assunto?.addEventListener('input', actualizarContador);
+  actualizarContador();
 
   // Validação real por país (libphonenumber), através da biblioteca da DIO.
   async function validarTelefone(): Promise<boolean> {
@@ -685,26 +776,104 @@ const endpoint = `https://formsubmit.co/ajax/${site.emailConsultas}`;
     return valido;
   }
 
-  function validarData(): boolean {
-    if (!data) return true;
-    if (!data.value) return true; // O campo obrigatório já é tratado pelo navegador.
-    const dia = new Date(`${data.value}T00:00:00`).getDay();
-    const valido = dia !== 0 && dia !== 6;
-    data.setCustomValidity(valido ? '' : traduzir(TEXTO_DATA, obterIdioma()));
-    if (erroData) erroData.textContent = valido ? '' : traduzir(TEXTO_DATA, obterIdioma());
-    return valido;
+  // Agenda: dias úteis, feriados nacionais de Angola e horas livres, sempre em hora de Luanda.
+
+  /** Data de hoje e minutos decorridos, no fuso de Luanda (UTC+1, sem hora de verão). */
+  function agoraLuanda(): { iso: string; minutos: number } {
+    const partes = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Africa/Luanda',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(new Date());
+    const valor = (tipo: string) => partes.find((p) => p.type === tipo)?.value || '';
+    return {
+      iso: `${valor('year')}-${valor('month')}-${valor('day')}`,
+      minutos: Number(valor('hour')) * 60 + Number(valor('minute')),
+    };
   }
 
-  data?.addEventListener('change', validarData);
-  telefone?.addEventListener('input', () => {
-    telefone.setCustomValidity('');
-    if (erroTelefone) erroTelefone.textContent = '';
-  });
-  telefone?.addEventListener('blur', () => { void validarTelefone(); });
+  /** Páscoa (algoritmo de Meeus/Jones/Butcher), para o Carnaval e a Sexta-Feira Santa. */
+  function pascoa(ano: number): Date {
+    const a = ano % 19;
+    const b = Math.floor(ano / 100);
+    const c = ano % 100;
+    const d = Math.floor(b / 4);
+    const e = b % 4;
+    const f = Math.floor((b + 8) / 25);
+    const g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4);
+    const k = c % 4;
+    const l = (32 + 2 * e + 2 * i - h - k) % 7;
+    const m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const mes = Math.floor((h + l - 7 * m + 114) / 31);
+    const dia = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(Date.UTC(ano, mes - 1, dia));
+  }
 
-  // Horário das 08:00 às 18:00, em blocos de 30 minutos.
-  if (hora) {
+  const feriadosPorAno = new Map<number, Set<string>>();
+
+  /** Feriados nacionais de Angola — Lei n.º 10/11, alterada pela Lei n.º 11/18. */
+  function feriadosDoAno(ano: number): Set<string> {
+    const guardado = feriadosPorAno.get(ano);
+    if (guardado) return guardado;
+    const lista = new Set<string>([
+      `${ano}-01-01`, // Ano Novo
+      `${ano}-02-04`, // Início da Luta Armada
+      `${ano}-03-08`, // Dia Internacional da Mulher
+      `${ano}-03-23`, // Libertação da África Austral
+      `${ano}-04-04`, // Paz e Reconciliação Nacional
+      `${ano}-05-01`, // Dia do Trabalhador
+      `${ano}-09-17`, // Fundador da Nação e Herói Nacional
+      `${ano}-11-02`, // Finados
+      `${ano}-11-11`, // Independência Nacional
+      `${ano}-12-25`, // Natal e Família
+    ]);
+    const domingoPascoa = pascoa(ano);
+    const mover = (dias: number) => {
+      const d = new Date(domingoPascoa);
+      d.setUTCDate(d.getUTCDate() + dias);
+      return d.toISOString().slice(0, 10);
+    };
+    lista.add(mover(-47)); // Carnaval
+    lista.add(mover(-2)); // Sexta-Feira Santa
+    feriadosPorAno.set(ano, lista);
+    return lista;
+  }
+
+  function diaDaSemana(iso: string): number {
+    // Ao meio-dia para o dia não mudar por causa do fuso do visitante.
+    return new Date(`${iso}T12:00:00`).getDay();
+  }
+
+  /** Motivo pelo qual a data não serve (passada, fim de semana, feriado) ou null. */
+  function motivoDataInvalida(valor: string): string | null {
+    if (!valor) return null;
+    if (valor < agoraLuanda().iso) return 'passada';
+    const dia = diaDaSemana(valor);
+    if (dia === 0 || dia === 6) return 'fimSemana';
+    if (feriadosDoAno(Number(valor.slice(0, 4))).has(valor)) return 'feriado';
+    return null;
+  }
+
+  // Horário das 08:00 às 18:00, em blocos de 30 minutos; só horas ainda por vir quando é hoje.
+  function preencherHoras() {
+    if (!hora) return;
+    const escolhida = hora.value;
+    const { iso: hoje, minutos: agora } = agoraLuanda();
+    const semPassado = data?.value === hoje;
+    const rotuloVazio = traduzir('Seleccione uma opção', obterIdioma());
+    hora.innerHTML = '';
+    const vazia = document.createElement('option');
+    vazia.value = '';
+    vazia.textContent = rotuloVazio;
+    hora.appendChild(vazia);
     for (let minutos = 8 * 60; minutos <= 18 * 60; minutos += 30) {
+      if (semPassado && minutos <= agora) continue;
       const h = String(Math.floor(minutos / 60)).padStart(2, '0');
       const m = String(minutos % 60).padStart(2, '0');
       const opcao = document.createElement('option');
@@ -712,16 +881,41 @@ const endpoint = `https://formsubmit.co/ajax/${site.emailConsultas}`;
       opcao.textContent = `${h}:${m}`;
       hora.appendChild(opcao);
     }
+    hora.value =
+      escolhida && [...hora.options].some((o) => o.value === escolhida) ? escolhida : '';
   }
 
-  // Data mínima: hoje no fuso do visitante (não o UTC do servidor).
-  if (data) {
-    const agora = new Date();
-    const ano = agora.getFullYear();
-    const mes = String(agora.getMonth() + 1).padStart(2, '0');
-    const dia = String(agora.getDate()).padStart(2, '0');
-    data.min = `${ano}-${mes}-${dia}`;
+  function actualizarAgenda() {
+    if (!data) return;
+    data.min = agoraLuanda().iso;
+    preencherHoras();
+    const motivo = motivoDataInvalida(data.value);
+    const semHoras = Boolean(data.value) && !motivo && (hora?.options.length || 0) <= 1;
+    const texto = motivo
+      ? traduzir(TEXTO_DATA, obterIdioma())
+      : semHoras
+        ? traduzir(TEXTO_SEM_HORAS, obterIdioma())
+        : '';
+    data.setCustomValidity(texto);
+    if (erroData) erroData.textContent = texto;
   }
+
+  function validarData(): boolean {
+    if (!data) return true;
+    if (!data.value) return true; // O campo obrigatório já é tratado pelo navegador.
+    actualizarAgenda();
+    return data.validity.valid;
+  }
+
+  data?.addEventListener('change', actualizarAgenda);
+  data?.addEventListener('input', actualizarAgenda);
+  telefone?.addEventListener('input', () => {
+    telefone.setCustomValidity('');
+    if (erroTelefone) erroTelefone.textContent = '';
+  });
+  telefone?.addEventListener('blur', () => { void validarTelefone(); });
+
+  actualizarAgenda();
 
   function gerarReferencia(): string {
     const agora = new Date();
@@ -836,6 +1030,7 @@ const endpoint = `https://formsubmit.co/ajax/${site.emailConsultas}`;
       if (paypayReferenceId) paypayReferenceId.value = '';
       if (paypayEntityId) paypayEntityId.value = '';
       if (paypayDynamicLink) paypayDynamicLink.value = '';
+      actualizarAgenda();
       aplicarCondicoes();
       mostrarPasso(1);
       mostrarSucesso(ref);
@@ -928,6 +1123,15 @@ const endpoint = `https://formsubmit.co/ajax/${site.emailConsultas}`;
     color-scheme: light;
   }
 
+  .form-group .checkbox-line input[type='checkbox'] {
+    width: 1.1rem;
+    min-width: 1.1rem;
+    min-height: 1.1rem;
+    padding: 0;
+    border-radius: 3px;
+    background: transparent;
+  }
+
   .form-group textarea {
     min-height: 8rem;
     resize: vertical;
@@ -1008,6 +1212,70 @@ const endpoint = `https://formsubmit.co/ajax/${site.emailConsultas}`;
 
   .form-error:empty {
     display: none;
+  }
+
+  .form-help {
+    margin: 0.5rem 0 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--text-secondary-on-dark);
+  }
+
+  .form-counter {
+    flex: 0 0 auto;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+  }
+
+  .form-consent {
+    margin-top: 0.25rem;
+  }
+
+  .checkbox-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--text-on-dark);
+    cursor: pointer;
+  }
+
+  .checkbox-line input[type='checkbox'] {
+    width: 1.1rem;
+    height: 1.1rem;
+    min-height: 1.1rem;
+    margin: 0.2rem 0 0;
+    flex: 0 0 auto;
+    accent-color: var(--surface-accent);
+    cursor: pointer;
+  }
+
+  .consent-link {
+    display: inline-block;
+    margin: 0.55rem 0 0 1.85rem;
+    font-size: 0.88rem;
+    color: var(--text-accent-on-dark);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .consent-link:hover {
+    color: var(--text-on-dark);
+  }
+
+  .booking-policy {
+    margin: 0 0 var(--space-4);
+    padding: 0.9rem 1rem;
+    border-left: 3px solid var(--surface-accent);
+    border-radius: 4px;
+    background: var(--surface-glass);
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--text-secondary-on-dark);
   }
 
   .form-iban {
