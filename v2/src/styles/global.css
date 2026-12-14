@@ -104,7 +104,7 @@ p {
 .site-header {
   position: relative;
   z-index: 20;
-  background: var(--surface-dark);
+  background: var(--surface-nav);
   color: var(--text-on-dark);
   transition: box-shadow 0.3s var(--ease);
 }
@@ -504,7 +504,7 @@ p {
     top: 100%;
     right: 0;
     left: 0;
-    background: var(--surface-dark);
+    background: var(--surface-nav);
     box-shadow: var(--shadow-nav);
     opacity: 0;
     transform: translateY(-0.5rem);

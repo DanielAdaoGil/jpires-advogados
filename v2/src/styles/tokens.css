@@ -19,6 +19,7 @@
   --gold: #C08030;
   --gold-mid: #E0A040;
   --gold-light: #F8C050;
+  --navy-nav: #000749;
   --ink: #140F0A;
   --brown-dark: #583000;
   --brown-medium: #704010;
@@ -45,6 +46,7 @@
   /* Superfícies */
   --surface-page: var(--paper);
   --surface-alt: var(--paper-alt);
+  --surface-nav: var(--navy-nav);
   --surface-dark: var(--ink);
   --surface-dark-elevated: rgb(var(--rgb-ink) / 0.97);
   --surface-dark-translucent: rgb(var(--rgb-ink) / 0.9);

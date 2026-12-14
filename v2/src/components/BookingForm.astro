@@ -171,11 +171,21 @@ const areas = (await getCollection('areas'))
       <span class="form-error" aria-live="polite"></span>
     </div>
 
+    <div class="booking-fee">
+      <div class="booking-fee__row">
+        <span>Duração da Consulta</span>
+        <strong>1 hora</strong>
+      </div>
+      <div class="booking-fee__row">
+        <span>Valor a Pagar</span>
+        <strong data-no-translate>250.000,00 Kz</strong>
+      </div>
+    </div>
+
     <div class="form-group" data-grupo="pagamento-online">
       <label for="pagamento-online">Forma de Pagamento</label>
       <select id="pagamento-online" name="pagamento" disabled>
         <option value="" selected>Seleccione uma opção</option>
-        <option value="Pagamento por Referência">Pagamento por Referência</option>
         <option value="Multicaixa Express">Multicaixa Express</option>
         <option value="Transferência bancária">Transferência bancária</option>
         {/* PayPay fica oculto até existir servidor com credenciais (data-paypay-endpoint/amount).
@@ -183,6 +193,7 @@ const areas = (await getCollection('areas'))
       </select>
       <p class="form-iban is-hidden" data-iban="online" data-no-translate hidden aria-hidden="true">
         IBAN: <strong>{site.iban}</strong>
+        <span class="form-bank">- Acess Bank</span>
       </p>
       <span class="form-error" aria-live="polite"></span>
     </div>
@@ -207,6 +218,7 @@ const areas = (await getCollection('areas'))
       </select>
       <p class="form-iban is-hidden" data-iban="presencial" data-no-translate hidden aria-hidden="true">
         IBAN: <strong>{site.iban}</strong>
+        <span class="form-bank">- Acess Bank</span>
       </p>
       <span class="form-error" aria-live="polite"></span>
     </div>
@@ -367,7 +379,7 @@ const areas = (await getCollection('areas'))
   const TEXTO_DATA = 'Escolha um dia útil, sem feriados.';
   const TEXTO_SEM_HORAS = 'Não há horários livres nesta data. Escolha outro dia.';
   const TEXTO_REFERENCIA = 'Pedido enviado. Referência:';
-  const TEXTO_PAYPAY_INDISPONIVEL = 'O pagamento PayPay não está disponível neste momento. Seleccione "Pagamento por Referência" ou contacte-nos directamente.';
+  const TEXTO_PAYPAY_INDISPONIVEL = 'O pagamento PayPay não está disponível neste momento. Seleccione "Multicaixa Express" ou contacte-nos directamente.';
   const TEXTO_PAYPAY_A_GERAR = 'A gerar pagamento PayPay...';
   const TEXTO_PAYPAY_ERRO = 'Não foi possível gerar o pagamento PayPay. Tente novamente ou seleccione outra forma de pagamento.';
   const TEXTO_PAYPAY_GERADO = 'Pagamento PayPay gerado. Conclua o pagamento.';
@@ -1278,15 +1290,59 @@ const areas = (await getCollection('areas'))
     color: var(--text-secondary-on-dark);
   }
 
+  .booking-fee {
+    margin: 0 0 var(--space-4);
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--border-accent-soft);
+    border-radius: 6px;
+    background: var(--surface-glass-strong);
+  }
+
+  .booking-fee__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .booking-fee__row + .booking-fee__row {
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--surface-divider);
+  }
+
+  .booking-fee__row span {
+    color: var(--text-secondary-on-dark);
+  }
+
+  .booking-fee__row strong {
+    color: var(--text-on-dark);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
   .form-iban {
     margin: 0.55rem 0 0;
-    font-size: 0.85rem;
+    font-size: 0.77rem;
     line-height: 1.5;
     color: var(--text-secondary-on-dark);
+    white-space: nowrap;
   }
 
   .form-iban strong {
     color: var(--text-on-dark);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .form-bank {
+    display: inline;
+    margin-left: 0.25rem;
+    color: var(--text-on-dark);
+    font-size: 0.77rem;
     font-weight: 600;
     white-space: nowrap;
   }
